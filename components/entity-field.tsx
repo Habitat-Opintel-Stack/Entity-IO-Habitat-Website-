@@ -1124,7 +1124,7 @@ export function FieldTiles({
   }, [charged, homeCharge, hubAt]);
   const aimInk = (event: { button: number; preventDefault: () => void; stopPropagation: () => void }, col: number, row: number) => {
     if (!boardOn || page < 2 || event.button !== 0) return false;
-    if (mobilePlot) return false;
+    if (mobilePlot || (!carouselSeat && !loneEpic && (zones.includes("plot") || zones.includes("ask")) && window.matchMedia("(min-width: 601px)").matches)) return false;
     if (carouselSeat && (rangeRead !== "habitat" || !hubReady)) return false;
     event.preventDefault();
     event.stopPropagation();
@@ -1186,8 +1186,17 @@ export function FieldTiles({
       data-dock={carouselSeat && boardOut ? "1" : undefined}
       data-recall={recalling ? "1" : undefined}
       onClick={(event) => {
-        if (!window.matchMedia("(max-width: 600px)").matches || !((page === 0 && (className === "feat-grid" || className.includes("feat-join"))) || (page === 2 && mobilePlot))) return;
+        const mobile = window.matchMedia("(max-width: 600px)").matches;
         const root = event.currentTarget;
+        if (mobile) {
+          if (!((page === 0 && (className === "feat-grid" || className.includes("feat-join"))) || (page === 2 && mobilePlot))) return;
+        } else {
+          const openingBoard = page === 0 && (className === "feat-grid" || className.includes("feat-join"));
+          const storyBoard = page === 1 && zones.includes("story");
+          const plotBoard = page === 2 && zones.includes("plot");
+          const enquiryBoard = page === 3 && zones.includes("ask");
+          if (root.closest(".range-page") || !(openingBoard || storyBoard || plotBoard || enquiryBoard)) return;
+        }
         const tiles = Array.from(root.querySelectorAll<HTMLElement>(".feat-tile[data-at], .mobile-extra-tile[data-mobile-seat]"));
         const direct = (event.target as Element).closest<HTMLElement>(".feat-tile[data-at], .mobile-extra-tile[data-mobile-seat]");
         const tile = direct && root.contains(direct) ? direct : tiles.find((candidate) => {
@@ -1197,7 +1206,10 @@ export function FieldTiles({
         const seat = (tile?.dataset.mobileSeat ?? tile?.dataset.at)?.split(",").map(Number);
         if (!seat || seat.length !== 2 || seat.some((value) => !Number.isFinite(value))) return;
         const site = root.closest(".land-site");
-        const boardSelector = page === 0 ? ".feat-grid, .feat-join-open" : ".land-plot-hold .land-spec";
+        const boardSelector = page === 0 ? ".feat-grid, .feat-join-open"
+          : page === 1 ? ".land-story:not(.land-plot-stage):not(.land-seat-stage) .land-spec"
+          : page === 2 ? ".land-plot-hold .land-spec"
+          : ".land-ask-field";
         const visibleSeats = Array.from(site?.querySelectorAll<HTMLElement>(`${boardSelector.split(", ").map((selector) => `${selector} .feat-tile[data-at], ${selector} .mobile-extra-tile[data-mobile-seat]`).join(", ")}`) ?? [])
           .filter((candidate) => {
             const rect = candidate.getBoundingClientRect();
