@@ -1435,7 +1435,6 @@ html:not([data-theme="light"]) .feat-epic-face {
   padding: 0;
 }
 
-@media (max-width: 600px) {
 .land-plot-hold .feat-tile[data-film="1"]:not([data-first-style]):not([data-epic]):not([data-ink]):hover,
 .land-site[data-page="2"] .land-plot-hold .feat-tile[data-film="1"]:not([data-first-style]):not([data-epic]):not([data-ink]):hover,
 .land-site[data-page="2"] .land-plot-hold .feat-tile[data-film="1"][data-rise]:not([data-first-style]):not([data-epic]):not([data-ink]):not([data-mile]):not([data-path]):hover {
@@ -1451,26 +1450,6 @@ html[data-theme="light"] .land-plot-hold .feat-tile[data-film="1"]:not([data-fir
 html[data-theme="light"] .land-site[data-page="2"] .land-plot-hold .feat-tile[data-film="1"]:not([data-first-style]):not([data-epic]):not([data-ink]):hover {
   --tile-glow: color-mix(in srgb, #b5b5b5 42%, transparent);
   --tile-drop: 0.45rem 0.62rem 1.25rem color-mix(in srgb, #8d8d8d 16%, transparent);
-}
-}
-
-@media (min-width: 601px) {
-.range-page .land-plot-hold .feat-tile[data-film="1"]:not([data-first-style]):not([data-epic]):not([data-ink]):hover,
-.land-site.range-page[data-page="2"] .land-plot-hold .feat-tile[data-film="1"]:not([data-first-style]):not([data-epic]):not([data-ink]):hover,
-.land-site.range-page[data-page="2"] .land-plot-hold .feat-tile[data-film="1"][data-rise]:not([data-first-style]):not([data-epic]):not([data-ink]):not([data-mile]):not([data-path]):hover {
-  z-index: 6;
-  opacity: 0.95;
-  --tile-glow: color-mix(in srgb, #cfcfcf 55%, transparent);
-  --tile-glow-size: 2.6rem;
-  --tile-glow-inset: -0.45rem;
-  --tile-drop: 0.45rem 0.62rem 1.25rem color-mix(in srgb, #9a9a9a 22%, transparent);
-}
-
-html[data-theme="light"] .range-page .land-plot-hold .feat-tile[data-film="1"]:not([data-first-style]):not([data-epic]):not([data-ink]):hover,
-html[data-theme="light"] .land-site.range-page[data-page="2"] .land-plot-hold .feat-tile[data-film="1"]:not([data-first-style]):not([data-epic]):not([data-ink]):hover {
-  --tile-glow: color-mix(in srgb, #b5b5b5 42%, transparent);
-  --tile-drop: 0.45rem 0.62rem 1.25rem color-mix(in srgb, #8d8d8d 16%, transparent);
-}
 }
 
 .land-plot-hold .feat-tile[data-film="1"][data-rise="1"]:not([data-first-style]):not([data-epic]):not([data-ink]):not([data-mile]):not([data-path]),
@@ -5618,94 +5597,4 @@ html:not([data-theme="light"]) .land-ask-send:hover:not(:disabled) {
     position: relative;
     top: 10mm;
   }
-}
-
-/* Allow taps on the visible mobile edge cells without changing their appearance. */
-@media (max-width: 600px) {
-  .land-site:not(.range-page) :is(.feat-grid, .feat-join, .land-plot-hold .land-spec) .mobile-extra-tile { pointer-events: auto; }
-}
-
-/* Desktop tiles are selectable; retain their existing appearance. */
-@media (min-width: 601px) {
-  .land-site:not(.range-page) :is(.feat-grid, .feat-join, .land-spec) .feat-tile.feat-tile {
-    cursor: pointer;
-    pointer-events: auto;
-  }
-}
-
-/* The product film fills the phone viewport in portrait or landscape. */
-@media (max-width: 600px), (max-width: 1000px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
-  .product-film-dialog[open] {
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-    inset: 0;
-    width: 100vw;
-    height: 100dvh;
-    max-width: none;
-    max-height: none;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: #fff;
-  }
-  .product-film-dialog .habitat-film-bar {
-    flex: none;
-    padding: max(.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) .5rem max(1rem, env(safe-area-inset-left));
-  }
-  .product-film-dialog .habitat-film-close {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-    color: #111;
-  }
-  .product-film-dialog .habitat-film-close:focus,
-  .product-film-dialog .habitat-film-close:focus-visible {
-    outline: none;
-    background: transparent;
-    box-shadow: none;
-    text-decoration: underline;
-    text-underline-offset: .2em;
-  }
-  .product-film-dialog .habitat-film-screen {
-    flex: 1 1 auto;
-    width: 100%;
-    height: auto;
-    min-height: 0;
-    max-height: none;
-    margin: 0;
-    border: 0;
-    border-radius: 0;
-    object-fit: contain;
-  }
-}
-
-.product-film-dialog .habitat-film-close svg {
-  display: none;
-  width: 1.25rem;
-  height: 1.25rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-}
-@media (max-width: 600px), (max-width: 1000px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
-  .product-film-dialog:focus { outline: none; }
-  .product-film-dialog .film-close-text { display: none; }
-  .product-film-dialog .habitat-film-close svg { display: block; }
-  .product-film-dialog .habitat-film-pending {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1.5rem;
-    padding: 0 1rem env(safe-area-inset-bottom);
-  }
-  .product-film-dialog .habitat-film-pending p { transform: none; text-align: center; }
 }

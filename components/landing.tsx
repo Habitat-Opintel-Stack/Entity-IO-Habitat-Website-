@@ -290,19 +290,6 @@ export function Landing() {
     const place = () => {
       if (!pin) return;
       const at = Number(root.dataset.page ?? 0);
-      const openingLine = root.querySelector<HTMLElement>(".land-opening-line");
-      const openingPage = root.querySelector<HTMLElement>(".land-open");
-      const plotLine = root.querySelector<HTMLElement>(".land-plot-stage .land-hero-hold");
-      const plotPage = root.querySelector<HTMLElement>(".land-plot-stage");
-      if (openingLine && openingPage && plotLine && plotPage) {
-        if (window.matchMedia("(max-width: 600px)").matches) {
-          openingLine.style.top = `${plotLine.getBoundingClientRect().top - plotPage.getBoundingClientRect().top}px`;
-          openingLine.style.bottom = "auto";
-        } else {
-          openingLine.style.removeProperty("top");
-          openingLine.style.removeProperty("bottom");
-        }
-      }
       const floatingSymbol = root.querySelector<SVGElement>(".land-travel-symbol");
       const firstSymbol = root.querySelector<SVGElement>(".land-opening-line .land-opening-symbol");
       const secondSymbol = root.querySelector<SVGElement>(".land-story-title .land-opening-symbol");
