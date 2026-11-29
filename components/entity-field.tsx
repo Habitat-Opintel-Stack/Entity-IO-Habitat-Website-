@@ -1147,7 +1147,7 @@ export function FieldTiles({
       {(className === "feat-grid" || (className === "land-spec" && zones.includes("plot") && !loneEpic)) &&
         Array.from({ length: className === "feat-grid" ? 5 : 10 }, (_, index) => {
           const col = (index % 5) + 1;
-          const row = className === "feat-grid" ? -1 : -2 + Math.floor(index / 5);
+          const row = className === "feat-grid" ? -1 : index < 5 ? -1 : 4;
           const rise = tileRise(col, row + 15);
           return (
             <span

@@ -5569,12 +5569,12 @@ html:not([data-theme="light"]) .land-ask-send:hover:not(:disabled) {
     top: calc(var(--extra-row) * var(--feat-pitch));
     pointer-events: none;
   }
-  .land-site:not(.range-page) .land-plot-hold .mobile-extra-tile {
+  .land-site:not(.range-page) .land-plot-hold .feat-tile[data-film="1"]:not([data-epic]):not([data-ink]) {
     opacity: 0.28;
   }
 }
 @media (max-width: 600px) and (max-height: 700px) {
-  .land-site:not(.range-page) .land-plot-hold .mobile-extra-tile[data-extra-row="-2"] { display: none; }
+  .land-site:not(.range-page) .land-plot-hold .mobile-extra-tile[data-extra-row="-1"] { display: none; }
 }
 
 /* Keep the extra board row clear of the heading on short screens. */
@@ -5587,4 +5587,9 @@ html:not([data-theme="light"]) .land-ask-send:hover:not(:disabled) {
   .land-site:not(.range-page) .land-plot-stage .land-hero-hold {
     bottom: calc(13% - 15mm);
   }
+}
+
+/* Keep the additional lower row above the heading on shorter phones. */
+@media (max-width: 600px) and (max-height: 650px) {
+  .land-site:not(.range-page) .land-plot-hold .mobile-extra-tile[data-extra-row="4"] { display: none; }
 }
