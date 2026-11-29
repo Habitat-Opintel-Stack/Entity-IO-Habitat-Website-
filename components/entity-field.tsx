@@ -1226,13 +1226,14 @@ export function FieldTiles({
         go(next);
       }}
     >
-      {(className === "feat-grid" || (className === "land-spec" && zones.includes("plot") && !loneEpic)) &&
-        Array.from({ length: className === "feat-grid" ? 5 : 10 }, (_, index) => {
-          const col = (index % 5) + 1;
-          const row = className === "feat-grid" ? -1 : index < 5 ? -1 : 4;
-          const rise = tileRise(col, row + 15);
-          const seatRow = className === "feat-grid" ? -1 : 9 + row;
-          const selected = (className === "feat-grid" ? page === 0 : page === 2 && mobilePlot) && hubAt.c === col && hubAt.r === seatRow;
+      {(className === "feat-grid" || className.includes("feat-join") || (className === "land-spec" && zones.includes("plot") && !loneEpic)) &&
+        Array.from({ length: className === "feat-grid" ? 5 : className.includes("feat-join") ? 4 : 10 }, (_, index) => {
+          const isJoin = className.includes("feat-join");
+          const col = isJoin ? (index % 2) + 1 : (index % 5) + 1;
+          const row = isJoin ? Math.floor(index / 2) : className === "feat-grid" ? -1 : index < 5 ? -1 : 4;
+          const seatRow = isJoin ? row + 3 : className === "feat-grid" ? -1 : 9 + row;
+          const rise = tileRise(col, isJoin ? seatRow : row + 15);
+          const selected = (className === "feat-grid" || isJoin ? page === 0 : page === 2 && mobilePlot) && hubAt.c === col && hubAt.r === seatRow;
           return (
             <span
               key={`mobile-${col}-${row}`}
