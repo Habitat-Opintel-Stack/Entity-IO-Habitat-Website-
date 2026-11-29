@@ -5632,3 +5632,49 @@ html:not([data-theme="light"]) .land-ask-send:hover:not(:disabled) {
     pointer-events: auto;
   }
 }
+
+/* The product film fills the phone viewport in portrait or landscape. */
+@media (max-width: 600px), (max-width: 1000px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
+  .product-film-dialog[open] {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+  }
+  .product-film-dialog .habitat-film-bar {
+    flex: none;
+    padding: max(.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) .5rem max(1rem, env(safe-area-inset-left));
+  }
+  .product-film-dialog .habitat-film-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: #111;
+  }
+  .product-film-dialog .habitat-film-screen {
+    flex: 1 1 auto;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    object-fit: contain;
+  }
+}
