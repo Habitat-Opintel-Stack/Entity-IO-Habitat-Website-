@@ -5581,3 +5581,10 @@ html:not([data-theme="light"]) .land-ask-send:hover:not(:disabled) {
 @media (max-width: 600px) and (max-height: 560px) {
   .land-site:not(.range-page) .land-plot-stage .land-plot-hold .feat-tile[data-at$=",12"] { visibility: hidden; pointer-events: none; }
 }
+
+@media (max-width: 600px) {
+  .land-site:not(.range-page) .land-opening-line,
+  .land-site:not(.range-page) .land-plot-stage .land-hero-hold {
+    bottom: calc(13% - 10mm);
+  }
+}
