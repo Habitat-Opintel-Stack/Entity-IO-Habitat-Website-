@@ -1155,6 +1155,7 @@ export function FieldTiles({
               className="feat-tile mobile-extra-tile"
               data-film="1"
               data-rise={rise || undefined}
+              data-mobile-rise={className === "land-spec" ? (rise || 0) : undefined}
               data-extra-row={row}
               aria-hidden="true"
               style={{ "--extra-col": col, "--extra-row": row } as CSSProperties}
@@ -1377,6 +1378,7 @@ export function FieldTiles({
               data-col={cell.col}
               data-film="1"
               data-rise={tileRise(cell.col, cell.row) || undefined}
+              data-mobile-rise={cell.zone === "plot" ? tileRise(cell.col, cell.row - 9) : undefined}
               aria-hidden="true"
               onPointerDown={(event) => {
                 aimInk(event, cell.col, cell.row);
