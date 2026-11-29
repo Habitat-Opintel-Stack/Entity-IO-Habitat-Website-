@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Fragment_Mono, IBM_Plex_Sans_KR, Oswald } from "next/font/google";
 import localFont from "next/font/local";
@@ -65,6 +65,8 @@ export const metadata: Metadata = {
     siteName: "Entity Intelligence",
   },
 };
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

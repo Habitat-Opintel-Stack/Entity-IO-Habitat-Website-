@@ -13,6 +13,7 @@ import useEmblaCarousel from "embla-carousel-react";
 import type { EmblaCarouselType } from "embla-carousel";
 import { TeamDialog } from "@/components/team-dialog";
 import { WheelGesturesPlugin } from "embla-carousel-wheel-gestures";
+import { mobileSwipePage } from "@/lib/mobile-swipe";
 
 const LAST = 3;
 const HERO_FLIP_MS = 720;
@@ -229,6 +230,7 @@ export function Landing() {
       skipSnaps: false,
       duration: 18,
       watchDrag: (_, event) => {
+        if (event.type === "touchstart" && window.matchMedia("(max-width: 600px), (max-width: 1000px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse)").matches) return false;
         // Let Embla reset its post-drag click suppression for these native inputs.
         // Embla ignores input elements for dragging, so the form remains stationary.
         if (event.target instanceof HTMLInputElement && event.target.closest('.land-ask-seats')) return true;
@@ -411,31 +413,41 @@ export function Landing() {
     const root = rootRef.current;
     if (!root || !embla) return;
     let start: { x: number; y: number; page: number; atTop: boolean; atBottom: boolean; scroll: HTMLElement | null } | null = null;
+    let suppressClickUntil = 0;
     const onTouchStart = (event: TouchEvent) => {
       if (!window.matchMedia("(max-width: 600px), (max-width: 1000px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse)").matches || event.touches.length !== 1) return;
       const target = event.target as Element | null;
       const page = Number(root.dataset.page ?? 0);
       if (target?.closest("textarea, select, dialog, .land-head")) return;
-      if (page !== LAST && target?.closest("input, button, a")) return;
       const scroll = target?.closest<HTMLElement>(".land-seat-stage .land-story-col, .land-story:not(.land-plot-stage):not(.land-seat-stage)") ?? (page === LAST ? root.querySelector<HTMLElement>(".land-seat-stage .land-story-col") : null);
-      if (!scroll && page !== LAST) return;
       start = { x: event.touches[0].clientX, y: event.touches[0].clientY, page, atTop: !scroll || scroll.scrollTop <= 1, atBottom: !scroll || scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 1, scroll };
     };
     const onTouchEnd = (event: TouchEvent) => {
       if (!start || !event.changedTouches.length) return;
       const dx = event.changedTouches[0].clientX - start.x;
       const dy = event.changedTouches[0].clientY - start.y;
-      if (root.dataset.page === String(start.page) && Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx) * 1.25) {
-        if (dy > 0 && (start.atTop || (start.scroll !== null && start.scroll.scrollTop <= 1))) goRef.current(start.page - 1);
-        else if (dy < 0 && start.atBottom) goRef.current(start.page === LAST ? LAST - 1 : start.page + 1);
+      if (root.dataset.page === String(start.page)) {
+        const atTop = start.atTop || (start.scroll !== null && start.scroll.scrollTop <= 1);
+        const next = mobileSwipePage(start.page, LAST, dx, dy, atTop, start.atBottom);
+        if (next !== null) {
+          suppressClickUntil = performance.now() + 500;
+          goRef.current(next);
+        }
       }
       start = null;
     };
     const cancel = () => { start = null; };
+    const onClickCapture = (event: MouseEvent) => {
+      if (performance.now() >= suppressClickUntil) return;
+      event.preventDefault();
+      event.stopPropagation();
+      suppressClickUntil = 0;
+    };
     root.addEventListener("touchstart", onTouchStart, { passive: true });
     root.addEventListener("touchend", onTouchEnd, { passive: true });
     root.addEventListener("touchcancel", cancel);
-    return () => { root.removeEventListener("touchstart", onTouchStart); root.removeEventListener("touchend", onTouchEnd); root.removeEventListener("touchcancel", cancel); };
+    root.addEventListener("click", onClickCapture, true);
+    return () => { root.removeEventListener("touchstart", onTouchStart); root.removeEventListener("touchend", onTouchEnd); root.removeEventListener("touchcancel", cancel); root.removeEventListener("click", onClickCapture, true); };
   }, [embla]);
 
   return (
