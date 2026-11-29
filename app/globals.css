@@ -5442,6 +5442,8 @@ html:not([data-theme="light"]) .land-ask-send:hover:not(:disabled) {
   .land-opening-line,
   .land-site:not(.range-page) .land-plot-stage .land-hero-hold {
     left: calc(1.25rem + 5mm);
+    right: calc(1.25rem + 5mm);
+    width: auto;
   }
 }
 
@@ -5496,6 +5498,8 @@ html:not([data-theme="light"]) .land-ask-send:hover:not(:disabled) {
 @media (max-width: 600px), (max-width: 1000px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
   .land-site:not(.range-page)[data-page="3"] .land-hero {
     left: calc(1.25rem + 5mm);
+    right: calc(1.25rem + 5mm);
+    max-width: none;
   }
 }
 
