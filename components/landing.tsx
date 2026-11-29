@@ -4,7 +4,7 @@ import Link from "next/link";
 import { HabitatFilm } from "@/components/habitat-film";
 import { range, story, plotHero, plotFlip } from "@/content/copy";
 import { PlaceToggle } from "@/components/place";
-import { FeatureGrid } from "@/components/feature-grid";
+import { FeatureGrid, MobileBoardRows } from "@/components/feature-grid";
 import { EntitySpec } from "@/components/entity-spec";
 import { EntityField, FieldTiles, useField } from "@/components/entity-field";
 import { WaitlistForm } from "@/components/waitlist-form";
@@ -132,6 +132,7 @@ function PlotPage({ headRef }: { headRef?: Ref<HTMLParagraphElement> }) {
         <p className="land-story-head" ref={headRef} aria-hidden="true" />
       </div>
       <div className="land-spec-hold land-plot-hold">
+        <MobileBoardRows bottom />
         <FieldTiles zones={["plot"]} className="land-spec" />
       </div>
       <HeroLine title={plotHero} lines={plotFlip} />
