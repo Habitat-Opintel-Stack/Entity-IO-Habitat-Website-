@@ -5583,11 +5583,18 @@ html:not([data-theme="light"]) .land-ask-send:hover:not(:disabled) {
 @media (max-width: 600px) {
   .land-site:not(.range-page) .land-opening-line,
   .land-site:not(.range-page) .land-plot-stage .land-hero-hold {
-    bottom: calc(13% - 15mm);
+    bottom: calc(13% - 20mm);
   }
 }
 
 /* Keep the additional lower row above the heading on shorter phones. */
 @media (max-width: 600px) and (max-height: 650px) {
   .land-site:not(.range-page) .land-plot-hold .mobile-extra-tile[data-extra-row="4"] { display: none; }
+}
+
+@media (max-width: 600px) {
+  .land-site:not(.range-page) .land-story:not(.land-plot-stage):not(.land-seat-stage) .land-core-kicker {
+    position: relative;
+    top: 10mm;
+  }
 }
