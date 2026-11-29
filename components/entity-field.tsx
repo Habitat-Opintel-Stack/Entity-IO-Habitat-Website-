@@ -214,6 +214,7 @@ type FieldCtx = {
   inkShow: boolean;
   inkAt: Seat | null;
   pickInk: (col: number, row: number) => void;
+  moveMobileHub: (col: number, row: number) => void;
   recallHome: () => void;
   restHub: () => void;
   toggleWeb: () => void;
@@ -275,6 +276,7 @@ export function EntityField({
   const park = hubSeat ?? HUB_DEST;
   const [hubAt, setHubAt] = useState(hubStart ?? (pageLock != null && pageLock >= 2 ? park : { c: 3, r: 1 }));
   const [hubTrail, setHubTrail] = useState<number[]>([]);
+  const mobileTouchAt = useRef(0);
   useEffect(() => {
     if (page !== 0 || pageLock != null || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const home = { c: 3, r: 1 };
@@ -296,6 +298,10 @@ export function EntityField({
     const slowDelay = () => 10000 + Math.random() * 10000;
     const quickDelay = () => 650 + Math.random() * 1050;
     const move = () => {
+      if (Date.now() - mobileTouchAt.current < 8000) {
+        timer = window.setTimeout(move, slowDelay());
+        return;
+      }
       setHubAt(order[index]);
       index++;
       if (index === order.length) { order = shuffle(); index = 0; }
@@ -415,6 +421,13 @@ export function EntityField({
     setInkAt({ c: col, r: row });
     setInkShow(true);
   }, [page]);
+  const moveMobileHub = useCallback((col: number, row: number) => {
+    mobileTouchAt.current = Date.now();
+    setHubTrail([]);
+    setInkShow(false);
+    setInkAt(null);
+    setHubAt({ c: col, r: row });
+  }, []);
   const voyageRef = useRef<number[]>([]);
   const recallRef = useRef(false);
   const leaveRef = useRef(false);
@@ -658,7 +671,14 @@ export function EntityField({
       setInkShow(false);
       setInkAt(null);
     }
-    const at = hubAtRef.current;
+    let at = hubAtRef.current;
+    if (!field.cells.some((cell) => cell.col === at.c && cell.row === at.r)) {
+      const nearest = field.cells.reduce((best, cell) =>
+        Math.abs(cell.col - at.c) + Math.abs(cell.row - at.r) < Math.abs(best.col - at.c) + Math.abs(best.row - at.r) ? cell : best,
+      field.cells[0]);
+      at = { c: nearest.col, r: nearest.row };
+      setHubAt(at);
+    }
     if (!inkAt && hubStart && at.c === hubStart.c && at.r === hubStart.r) {
       setHubTrail([]);
       return;
@@ -753,13 +773,14 @@ export function EntityField({
       inkShow,
       inkAt,
       pickInk,
+      moveMobileHub,
       recallHome,
       restHub,
       toggleWeb,
       endFilm,
       returnOffer,
     }),
-    [field.cells, entityAt, goal, trail, wave, fore, go, jump, tap, open, kitOn, holdKit, route, watchMs, watchPrev, watchPrevMs, watchRun, page, film, filmAt, offer, offerPhase, offerLine, offerMorph, offerWeb, offerPath, mileShow, boardFlip, boardShift, boardSeat, webOn, hubAt, hubTrail.length, hubStart, padCols, inkShow, inkAt, pickInk, recallHome, restHub, toggleWeb, endFilm, returnOffer],
+    [field.cells, entityAt, goal, trail, wave, fore, go, jump, tap, open, kitOn, holdKit, route, watchMs, watchPrev, watchPrevMs, watchRun, page, film, filmAt, offer, offerPhase, offerLine, offerMorph, offerWeb, offerPath, mileShow, boardFlip, boardShift, boardSeat, webOn, hubAt, hubTrail.length, hubStart, padCols, inkShow, inkAt, pickInk, moveMobileHub, recallHome, restHub, toggleWeb, endFilm, returnOffer],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
@@ -845,7 +866,7 @@ export function FieldTiles({
   onCover?: (on: boolean) => void;
   showCells?: string[];
 }) {
-  const { cells, entityAt, goal, trail, wave, fore, setFore, go, jump, tap, open, kitOn, route, page, film, offer, offerPhase, offerPath, mileShow, boardShift, boardSeat, webOn, hubAt, hubWalk, hubStart, padCols, inkShow, inkAt, pickInk, recallHome, restHub } = useField();
+  const { cells, entityAt, goal, trail, wave, fore, setFore, go, jump, tap, open, kitOn, route, page, film, offer, offerPhase, offerPath, mileShow, boardShift, boardSeat, webOn, hubAt, hubWalk, hubStart, padCols, inkShow, inkAt, pickInk, moveMobileHub, recallHome, restHub } = useField();
   const [mobilePlot, setMobilePlot] = useState(false);
   useEffect(() => {
     const query = window.matchMedia("(max-width: 600px)");
@@ -1075,6 +1096,7 @@ export function FieldTiles({
   }, [charged, homeCharge, hubAt]);
   const aimInk = (event: { button: number; preventDefault: () => void; stopPropagation: () => void }, col: number, row: number) => {
     if (!boardOn || page < 2 || event.button !== 0) return false;
+    if (mobilePlot) return false;
     if (carouselSeat && (rangeRead !== "habitat" || !hubReady)) return false;
     event.preventDefault();
     event.stopPropagation();
@@ -1135,6 +1157,20 @@ export function FieldTiles({
       data-range={carouselSeat ? "1" : undefined}
       data-dock={carouselSeat && boardOut ? "1" : undefined}
       data-recall={recalling ? "1" : undefined}
+      onClick={(event) => {
+        if (!window.matchMedia("(max-width: 600px)").matches || !((page === 0 && (className === "feat-grid" || className.includes("feat-join"))) || (page === 2 && mobilePlot))) return;
+        const root = event.currentTarget;
+        const tiles = Array.from(root.querySelectorAll<HTMLElement>(".feat-tile[data-at], .mobile-extra-tile[data-mobile-seat]"));
+        const direct = (event.target as Element).closest<HTMLElement>(".feat-tile[data-at], .mobile-extra-tile[data-mobile-seat]");
+        const tile = direct && root.contains(direct) ? direct : tiles.find((candidate) => {
+          const rect = candidate.getBoundingClientRect();
+          return getComputedStyle(candidate).visibility !== "hidden" && rect.width > 0 && rect.height > 0 && event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
+        });
+        const seat = (tile?.dataset.mobileSeat ?? tile?.dataset.at)?.split(",").map(Number);
+        if (!seat || seat.length !== 2 || seat.some((value) => !Number.isFinite(value))) return;
+        event.stopPropagation();
+        moveMobileHub(seat[0], seat[1]);
+      }}
       onMouseDown={(event) => event.stopPropagation()}
       onTouchStart={(event) => { if (!window.matchMedia("(max-width: 600px)").matches) event.stopPropagation(); }}
       onPointerDown={(event) => event.stopPropagation()}
@@ -1157,6 +1193,8 @@ export function FieldTiles({
           const col = (index % 5) + 1;
           const row = className === "feat-grid" ? -1 : index < 5 ? -1 : 4;
           const rise = tileRise(col, row + 15);
+          const seatRow = className === "feat-grid" ? -1 : 9 + row;
+          const selected = (className === "feat-grid" ? page === 0 : page === 2 && mobilePlot) && hubAt.c === col && hubAt.r === seatRow;
           return (
             <span
               key={`mobile-${col}-${row}`}
@@ -1165,9 +1203,11 @@ export function FieldTiles({
               data-rise={rise || undefined}
               data-first-style={mobilePlot ? "1" : undefined}
               data-extra-row={row}
+              data-mobile-seat={`${col},${seatRow}`}
+              data-epic={selected ? "1" : undefined}
               aria-hidden="true"
               style={{ "--extra-col": col, "--extra-row": row } as CSSProperties}
-            />
+            >{selected ? <EpicMark /> : null}</span>
           );
         })}
       {zone.map(({ cell, index }) => {
