@@ -5574,9 +5574,9 @@ html:not([data-theme="light"]) .land-ask-send:hover:not(:disabled) {
   .land-site:not(.range-page) .feat-join,
   .land-site:not(.range-page) .land-spec,
   .land-site:not(.range-page) .land-spec-hold { --feat-g: 0.35rem; }
-  .land-site:not(.range-page) .feat-board,
+  .land-site:not(.range-page) .feat-board { left: 50%; transform: translate(-50%, -50%); }
   .land-site:not(.range-page) .feat-join-open,
-  .land-site:not(.range-page) .land-spec-hold { left: calc(50% - var(--feat-board) / 2); }
+  .land-site:not(.range-page) .land-spec-hold { left: 50%; transform: translateX(-50%); }
   .land-site:not(.range-page) :is(.feat-grid, .feat-join, .land-spec) .feat-tile:is([data-col="0"], [data-col="6"]) { visibility: hidden; pointer-events: none; }
 }
 

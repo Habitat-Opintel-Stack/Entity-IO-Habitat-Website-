@@ -10,6 +10,7 @@ import { EntityField, FieldTiles, useField } from "@/components/entity-field";
 import { WaitlistForm } from "@/components/waitlist-form";
 import { useEffect, useMemo, useRef, useState, type Ref } from "react";
 import useEmblaCarousel from "embla-carousel-react";
+import type { EmblaCarouselType } from "embla-carousel";
 import { TeamDialog } from "@/components/team-dialog";
 import { WheelGesturesPlugin } from "embla-carousel-wheel-gestures";
 
@@ -142,12 +143,20 @@ function PlotPage({ headRef }: { headRef?: Ref<HTMLParagraphElement> }) {
 function LandingHead({
   onHome,
   onJoin,
+  embla,
 }: {
   onHome: () => void;
   onJoin: () => void;
+  embla: EmblaCarouselType | undefined;
 }) {
   const { offer, kitOn, holdKit, returnOffer } = useField();
   const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    if (!embla) return;
+    const closeMenu = () => setMenuOpen(false);
+    embla.on("select", closeMenu);
+    return () => { embla.off("select", closeMenu); };
+  }, [embla]);
   return (
     <header className="land-head">
       <div className="head-bar">
@@ -169,6 +178,7 @@ function LandingHead({
             className="head-brand"
             onClick={(event) => {
               event.preventDefault();
+              setMenuOpen(false);
               if (!offer) returnOffer();
               onHome();
             }}
@@ -400,22 +410,23 @@ export function Landing() {
   useEffect(() => {
     const root = rootRef.current;
     if (!root || !embla) return;
-    let start: { x: number; y: number; page: number; atTop: boolean; atBottom: boolean } | null = null;
+    let start: { x: number; y: number; page: number; atTop: boolean; atBottom: boolean; scroll: HTMLElement | null } | null = null;
     const onTouchStart = (event: TouchEvent) => {
       if (!window.matchMedia("(max-width: 600px), (max-width: 1000px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse)").matches || event.touches.length !== 1) return;
       const target = event.target as Element | null;
-      if (target?.closest("input, textarea, select, button, a, dialog, .land-head")) return;
       const page = Number(root.dataset.page ?? 0);
-      const scroll = target?.closest<HTMLElement>(".land-seat-stage .land-story-col, .land-story:not(.land-plot-stage):not(.land-seat-stage)") ?? null;
+      if (target?.closest("textarea, select, dialog, .land-head")) return;
+      if (page !== LAST && target?.closest("input, button, a")) return;
+      const scroll = target?.closest<HTMLElement>(".land-seat-stage .land-story-col, .land-story:not(.land-plot-stage):not(.land-seat-stage)") ?? (page === LAST ? root.querySelector<HTMLElement>(".land-seat-stage .land-story-col") : null);
       if (!scroll && page !== LAST) return;
-      start = { x: event.touches[0].clientX, y: event.touches[0].clientY, page, atTop: !scroll || scroll.scrollTop <= 1, atBottom: !scroll || scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 1 };
+      start = { x: event.touches[0].clientX, y: event.touches[0].clientY, page, atTop: !scroll || scroll.scrollTop <= 1, atBottom: !scroll || scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 1, scroll };
     };
     const onTouchEnd = (event: TouchEvent) => {
       if (!start || !event.changedTouches.length) return;
       const dx = event.changedTouches[0].clientX - start.x;
       const dy = event.changedTouches[0].clientY - start.y;
       if (root.dataset.page === String(start.page) && Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx) * 1.25) {
-        if (dy > 0 && start.atTop) goRef.current(start.page - 1);
+        if (dy > 0 && (start.atTop || (start.scroll !== null && start.scroll.scrollTop <= 1))) goRef.current(start.page - 1);
         else if (dy < 0 && start.atBottom) goRef.current(start.page === LAST ? LAST - 1 : start.page + 1);
       }
       start = null;
@@ -432,7 +443,7 @@ export function Landing() {
     <div className="split land-site" ref={rootRef} data-page="0">
       <div className="portrait-notice" role="status">Please turn your phone upright to view the site.</div>
       <span className="land-spine" aria-hidden="true" />
-      <LandingHead onHome={() => goRef.current(0)} onJoin={() => goRef.current(LAST)} />
+      <LandingHead embla={embla} onHome={() => goRef.current(0)} onJoin={() => goRef.current(LAST)} />
       <svg className="land-opening-symbol land-travel-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4" /><path d="m8 8 3 3-3 3M13 16h4" /></svg>
       <h1 className="land-hero" ref={pinRef}>
         <span className="land-hero-live">{story.hero}</span>
