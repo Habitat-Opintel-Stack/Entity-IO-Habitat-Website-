@@ -5675,3 +5675,29 @@ html:not([data-theme="light"]) .land-ask-send:hover:not(:disabled) {
     pointer-events: auto;
   }
 }
+
+/* One centred content width for all four phone screens. */
+@media (max-width: 600px) {
+  .land-site:not(.range-page) {
+    width: calc(100% - 2.5rem - 10mm);
+    margin-inline: auto;
+  }
+  .land-site:not(.range-page) .land-pager,
+  .land-site:not(.range-page) .land-track,
+  .land-site:not(.range-page) .land-story:not(.land-plot-stage) .land-story-col {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .land-site:not(.range-page) .land-story:not(.land-plot-stage) .land-story-col {
+    margin-inline: 0;
+  }
+  .land-site:not(.range-page) .land-opening-line,
+  .land-site:not(.range-page) .land-plot-stage .land-hero-hold,
+  .land-site:not(.range-page)[data-page="3"] .land-hero {
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: 100%;
+  }
+}
