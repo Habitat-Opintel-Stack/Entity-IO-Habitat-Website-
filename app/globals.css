@@ -5442,8 +5442,6 @@ html:not([data-theme="light"]) .land-ask-send:hover:not(:disabled) {
   .land-opening-line,
   .land-site:not(.range-page) .land-plot-stage .land-hero-hold {
     left: calc(1.25rem + 5mm);
-    right: calc(1.25rem + 5mm);
-    width: auto;
   }
 }
 
@@ -5498,47 +5496,6 @@ html:not([data-theme="light"]) .land-ask-send:hover:not(:disabled) {
 @media (max-width: 600px), (max-width: 1000px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
   .land-site:not(.range-page)[data-page="3"] .land-hero {
     left: calc(1.25rem + 5mm);
-    right: calc(1.25rem + 5mm);
-    max-width: none;
-  }
-}
-
-/* Keep the phone layout and its header aligned to the visible viewport. */
-@media (max-width: 600px) {
-  html:has(.land-site), body:has(.land-site) { width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-  .land-site:not(.range-page) { width: 100%; max-width: 100%; margin-inline: auto; }
-  .land-site:not(.range-page) .land-head { top: env(safe-area-inset-top, 0px); }
-  .land-site:not(.range-page) .land-head .head-bar { pointer-events: none; }
-  .land-site:not(.range-page) .land-head .head-rail[data-mobile-open="1"] { pointer-events: auto; }
-  .land-site:not(.range-page) .land-story:not(.land-plot-stage) .land-story-col {
-    width: calc(100% - 2.5rem - 10mm);
-    max-width: none;
-    margin-inline: auto;
-  }
-  .land-site:not(.range-page) .land-story:not(.land-plot-stage):not(.land-seat-stage) .land-mid,
-  .land-site:not(.range-page) .land-seat-stage .land-story-copy { padding-inline: 0; }
-  .land-site:not(.range-page) .land-story:not(.land-plot-stage):not(.land-seat-stage) .land-core-kicker,
-  .land-site:not(.range-page) .land-story-title { margin-left: 0; max-width: 100%; }
-  .land-site:not(.range-page) .land-story-body,
-  .land-site:not(.range-page) .land-story-copy,
-  .land-site:not(.range-page) .land-mid,
-  .land-site:not(.range-page) .land-ask-form,
-  .land-site:not(.range-page) .land-ask-row {
-    box-sizing: border-box;
-    min-width: 0;
-    width: 100%;
-    max-width: 100%;
-    overflow-wrap: break-word;
-  }
-  .land-site:not(.range-page) .land-plot-stage .land-hero-flip,
-  .land-site:not(.range-page) .land-plot-stage .land-hero-flip-inner {
-    min-width: 0;
-    max-width: 100%;
-  }
-  .land-site:not(.range-page) .land-plot-stage .land-hero-flip-sizer,
-  .land-site:not(.range-page) .land-plot-stage .land-hero-flip-face {
-    white-space: normal;
-    overflow-wrap: break-word;
   }
 }
 
@@ -5611,15 +5568,15 @@ html:not([data-theme="light"]) .land-ask-send:hover:not(:disabled) {
 @media (max-width: 600px) {
   .land-site:not(.range-page) {
     --feat-g: 0.35rem;
-    --feat-tile: min(calc((100vw - 2 * (1.25rem + 5mm) - 4 * var(--feat-g)) / 5), calc((var(--view) - 12rem - 2 * var(--feat-g)) / 3));
+    --feat-tile: min(calc((100vw - 1.5rem - 4 * var(--feat-g)) / 5), calc((var(--view) - 12rem - 2 * var(--feat-g)) / 3));
   }
   .land-site:not(.range-page) .feat-grid,
   .land-site:not(.range-page) .feat-join,
   .land-site:not(.range-page) .land-spec,
   .land-site:not(.range-page) .land-spec-hold { --feat-g: 0.35rem; }
-  .land-site:not(.range-page) .feat-board { left: 50%; transform: translate(-50%, -50%); }
+  .land-site:not(.range-page) .feat-board,
   .land-site:not(.range-page) .feat-join-open,
-  .land-site:not(.range-page) .land-spec-hold { left: 50%; transform: translateX(-50%); }
+  .land-site:not(.range-page) .land-spec-hold { left: calc(50% - var(--feat-board) / 2); }
   .land-site:not(.range-page) :is(.feat-grid, .feat-join, .land-spec) .feat-tile:is([data-col="0"], [data-col="6"]) { visibility: hidden; pointer-events: none; }
 }
 
@@ -5673,31 +5630,5 @@ html:not([data-theme="light"]) .land-ask-send:hover:not(:disabled) {
   .land-site:not(.range-page) :is(.feat-grid, .feat-join, .land-spec) .feat-tile.feat-tile {
     cursor: pointer;
     pointer-events: auto;
-  }
-}
-
-/* One centred content width for all four phone screens. */
-@media (max-width: 600px) {
-  .land-site:not(.range-page) {
-    width: calc(100% - 2.5rem - 10mm);
-    margin-inline: auto;
-  }
-  .land-site:not(.range-page) .land-pager,
-  .land-site:not(.range-page) .land-track,
-  .land-site:not(.range-page) .land-story:not(.land-plot-stage) .land-story-col {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-  }
-  .land-site:not(.range-page) .land-story:not(.land-plot-stage) .land-story-col {
-    margin-inline: 0;
-  }
-  .land-site:not(.range-page) .land-opening-line,
-  .land-site:not(.range-page) .land-plot-stage .land-hero-hold,
-  .land-site:not(.range-page)[data-page="3"] .land-hero {
-    left: 0;
-    right: 0;
-    width: auto;
-    max-width: 100%;
   }
 }
