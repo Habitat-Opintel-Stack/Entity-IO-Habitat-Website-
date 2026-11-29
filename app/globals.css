@@ -5620,11 +5620,6 @@ html:not([data-theme="light"]) .land-ask-send:hover:not(:disabled) {
   }
 }
 
-/* Allow taps on the visible mobile edge cells without changing their appearance. */
-@media (max-width: 600px) {
-  .land-site:not(.range-page) :is(.feat-grid, .feat-join, .land-plot-hold .land-spec) .mobile-extra-tile { pointer-events: auto; }
-}
-
 /* Desktop tiles are selectable; retain their existing appearance. */
 @media (min-width: 601px) {
   .land-site:not(.range-page) :is(.feat-grid, .feat-join, .land-spec) .feat-tile.feat-tile {
