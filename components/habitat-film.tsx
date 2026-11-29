@@ -15,7 +15,16 @@ export function HabitatFilm({ children, className }: { children: ReactNode; clas
     if (!modal) return;
     modal.showModal();
     const phone = window.matchMedia("(max-width: 600px), (max-width: 1000px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse)").matches;
-    if (!phone || !modal.requestFullscreen) return;
+    if (!phone) return;
+    const nativeVideo = video.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+    if (!document.fullscreenEnabled && nativeVideo?.webkitEnterFullscreen) {
+      try {
+        void nativeVideo.play().catch(() => {});
+        nativeVideo.webkitEnterFullscreen();
+      } catch { /* Keep the in-page player available if native fullscreen is unavailable. */ }
+      return;
+    }
+    if (!modal.requestFullscreen) return;
     void modal.requestFullscreen().then(async () => {
       if (!modal.open) {
         if (document.fullscreenElement === modal) await document.exitFullscreen();

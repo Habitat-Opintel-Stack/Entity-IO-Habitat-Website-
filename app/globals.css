@@ -5666,6 +5666,14 @@ html:not([data-theme="light"]) .land-ask-send:hover:not(:disabled) {
     box-shadow: none;
     color: #111;
   }
+  .product-film-dialog .habitat-film-close:focus,
+  .product-film-dialog .habitat-film-close:focus-visible {
+    outline: none;
+    background: transparent;
+    box-shadow: none;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
   .product-film-dialog .habitat-film-screen {
     flex: 1 1 auto;
     width: 100%;
