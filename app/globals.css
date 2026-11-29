@@ -5686,3 +5686,26 @@ html:not([data-theme="light"]) .land-ask-send:hover:not(:disabled) {
     object-fit: contain;
   }
 }
+
+.product-film-dialog .habitat-film-close svg {
+  display: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+@media (max-width: 600px), (max-width: 1000px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
+  .product-film-dialog:focus { outline: none; }
+  .product-film-dialog .film-close-text { display: none; }
+  .product-film-dialog .habitat-film-close svg { display: block; }
+  .product-film-dialog .habitat-film-pending {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 0 1rem env(safe-area-inset-bottom);
+  }
+  .product-film-dialog .habitat-film-pending p { transform: none; text-align: center; }
+}
