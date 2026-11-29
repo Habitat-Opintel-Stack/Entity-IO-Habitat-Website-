@@ -896,13 +896,9 @@ export function FieldTiles({
 }) {
   const { cells, entityAt, goal, trail, wave, fore, setFore, go, jump, tap, open, kitOn, route, page, film, offer, offerPhase, offerPath, mileShow, boardShift, boardSeat, webOn, hubAt, hubWalk, hubStart, padCols, inkShow, inkAt, pickInk, moveMobileHub, recallHome, restHub } = useField();
   const [mobilePlot, setMobilePlot] = useState(false);
-  const [mobileViewport, setMobileViewport] = useState(false);
   useEffect(() => {
     const query = window.matchMedia("(max-width: 600px)");
-    const update = () => {
-      setMobileViewport(query.matches);
-      setMobilePlot(query.matches && zones.includes("plot") && !loneEpic);
-    };
+    const update = () => setMobilePlot(query.matches && zones.includes("plot") && !loneEpic);
     update();
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
@@ -1128,7 +1124,7 @@ export function FieldTiles({
   }, [charged, homeCharge, hubAt]);
   const aimInk = (event: { button: number; preventDefault: () => void; stopPropagation: () => void }, col: number, row: number) => {
     if (!boardOn || page < 2 || event.button !== 0) return false;
-    if (!carouselSeat && !loneEpic && (zones.includes("plot") || zones.includes("ask")) && window.matchMedia("(min-width: 601px)").matches) return false;
+    if (mobilePlot) return false;
     if (carouselSeat && (rangeRead !== "habitat" || !hubReady)) return false;
     event.preventDefault();
     event.stopPropagation();
@@ -1190,14 +1186,8 @@ export function FieldTiles({
       data-dock={carouselSeat && boardOut ? "1" : undefined}
       data-recall={recalling ? "1" : undefined}
       onClick={(event) => {
+        if (!window.matchMedia("(max-width: 600px)").matches || !((page === 0 && (className === "feat-grid" || className.includes("feat-join"))) || (page === 2 && mobilePlot))) return;
         const root = event.currentTarget;
-        const mobile = window.matchMedia("(max-width: 600px)").matches;
-        if (mobile) return;
-        const openingBoard = page === 0 && (className === "feat-grid" || className.includes("feat-join"));
-        const storyBoard = page === 1 && zones.includes("story");
-        const plotBoard = page === 2 && zones.includes("plot");
-        const enquiryBoard = page === 3 && zones.includes("ask");
-        if (root.closest(".range-page") || !(openingBoard || plotBoard || (!mobile && (storyBoard || enquiryBoard))) || (mobile && plotBoard && !mobilePlot)) return;
         const tiles = Array.from(root.querySelectorAll<HTMLElement>(".feat-tile[data-at], .mobile-extra-tile[data-mobile-seat]"));
         const direct = (event.target as Element).closest<HTMLElement>(".feat-tile[data-at], .mobile-extra-tile[data-mobile-seat]");
         const tile = direct && root.contains(direct) ? direct : tiles.find((candidate) => {
@@ -1207,10 +1197,7 @@ export function FieldTiles({
         const seat = (tile?.dataset.mobileSeat ?? tile?.dataset.at)?.split(",").map(Number);
         if (!seat || seat.length !== 2 || seat.some((value) => !Number.isFinite(value))) return;
         const site = root.closest(".land-site");
-        const boardSelector = page === 0 ? ".feat-grid, .feat-join-open"
-          : page === 1 ? ".land-story:not(.land-plot-stage):not(.land-seat-stage) .land-spec"
-          : page === 2 ? ".land-plot-hold .land-spec"
-          : ".land-ask-field";
+        const boardSelector = page === 0 ? ".feat-grid, .feat-join-open" : ".land-plot-hold .land-spec";
         const visibleSeats = Array.from(site?.querySelectorAll<HTMLElement>(`${boardSelector.split(", ").map((selector) => `${selector} .feat-tile[data-at], ${selector} .mobile-extra-tile[data-mobile-seat]`).join(", ")}`) ?? [])
           .filter((candidate) => {
             const rect = candidate.getBoundingClientRect();
@@ -1242,7 +1229,6 @@ export function FieldTiles({
       {(className === "feat-grid" || className.includes("feat-join") || (className === "land-spec" && zones.includes("plot") && !loneEpic)) &&
         Array.from({ length: className === "feat-grid" ? 5 : className.includes("feat-join") ? 4 : 10 }, (_, index) => {
           const isJoin = className.includes("feat-join");
-          if (isJoin && mobileViewport) return null;
           const col = isJoin ? (index % 2) + 1 : (index % 5) + 1;
           const row = isJoin ? Math.floor(index / 2) : className === "feat-grid" ? -1 : index < 5 ? -1 : 4;
           const seatRow = isJoin ? row + 3 : className === "feat-grid" ? -1 : 9 + row;
@@ -1256,11 +1242,11 @@ export function FieldTiles({
               data-rise={rise || undefined}
               data-first-style={mobilePlot ? "1" : undefined}
               data-extra-row={row}
-              data-mobile-seat={mobileViewport ? undefined : `${col},${seatRow}`}
-              data-epic={!mobileViewport && selected ? "1" : undefined}
+              data-mobile-seat={`${col},${seatRow}`}
+              data-epic={selected ? "1" : undefined}
               aria-hidden="true"
               style={{ "--extra-col": col, "--extra-row": row } as CSSProperties}
-            >{!mobileViewport && selected ? <EpicMark /> : null}</span>
+            >{selected ? <EpicMark /> : null}</span>
           );
         })}
       {zone.map(({ cell, index }) => {

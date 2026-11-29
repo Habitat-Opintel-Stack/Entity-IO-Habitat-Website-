@@ -1435,7 +1435,6 @@ html:not([data-theme="light"]) .feat-epic-face {
   padding: 0;
 }
 
-@media (max-width: 600px) {
 .land-plot-hold .feat-tile[data-film="1"]:not([data-first-style]):not([data-epic]):not([data-ink]):hover,
 .land-site[data-page="2"] .land-plot-hold .feat-tile[data-film="1"]:not([data-first-style]):not([data-epic]):not([data-ink]):hover,
 .land-site[data-page="2"] .land-plot-hold .feat-tile[data-film="1"][data-rise]:not([data-first-style]):not([data-epic]):not([data-ink]):not([data-mile]):not([data-path]):hover {
@@ -1451,26 +1450,6 @@ html[data-theme="light"] .land-plot-hold .feat-tile[data-film="1"]:not([data-fir
 html[data-theme="light"] .land-site[data-page="2"] .land-plot-hold .feat-tile[data-film="1"]:not([data-first-style]):not([data-epic]):not([data-ink]):hover {
   --tile-glow: color-mix(in srgb, #b5b5b5 42%, transparent);
   --tile-drop: 0.45rem 0.62rem 1.25rem color-mix(in srgb, #8d8d8d 16%, transparent);
-}
-}
-
-@media (min-width: 601px) {
-.range-page .land-plot-hold .feat-tile[data-film="1"]:not([data-first-style]):not([data-epic]):not([data-ink]):hover,
-.land-site.range-page[data-page="2"] .land-plot-hold .feat-tile[data-film="1"]:not([data-first-style]):not([data-epic]):not([data-ink]):hover,
-.land-site.range-page[data-page="2"] .land-plot-hold .feat-tile[data-film="1"][data-rise]:not([data-first-style]):not([data-epic]):not([data-ink]):not([data-mile]):not([data-path]):hover {
-  z-index: 6;
-  opacity: 0.95;
-  --tile-glow: color-mix(in srgb, #cfcfcf 55%, transparent);
-  --tile-glow-size: 2.6rem;
-  --tile-glow-inset: -0.45rem;
-  --tile-drop: 0.45rem 0.62rem 1.25rem color-mix(in srgb, #9a9a9a 22%, transparent);
-}
-
-html[data-theme="light"] .range-page .land-plot-hold .feat-tile[data-film="1"]:not([data-first-style]):not([data-epic]):not([data-ink]):hover,
-html[data-theme="light"] .land-site.range-page[data-page="2"] .land-plot-hold .feat-tile[data-film="1"]:not([data-first-style]):not([data-epic]):not([data-ink]):hover {
-  --tile-glow: color-mix(in srgb, #b5b5b5 42%, transparent);
-  --tile-drop: 0.45rem 0.62rem 1.25rem color-mix(in srgb, #8d8d8d 16%, transparent);
-}
 }
 
 .land-plot-hold .feat-tile[data-film="1"][data-rise="1"]:not([data-first-style]):not([data-epic]):not([data-ink]):not([data-mile]):not([data-path]),
@@ -5620,10 +5599,7 @@ html:not([data-theme="light"]) .land-ask-send:hover:not(:disabled) {
   }
 }
 
-/* Desktop tiles are selectable; retain their existing appearance. */
-@media (min-width: 601px) {
-  .land-site:not(.range-page) :is(.feat-grid, .feat-join, .land-spec) .feat-tile.feat-tile {
-    cursor: pointer;
-    pointer-events: auto;
-  }
+/* Allow taps on the visible mobile edge cells without changing their appearance. */
+@media (max-width: 600px) {
+  .land-site:not(.range-page) :is(.feat-grid, .feat-join, .land-plot-hold .land-spec) .mobile-extra-tile { pointer-events: auto; }
 }
