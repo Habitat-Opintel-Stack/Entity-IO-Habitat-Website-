@@ -846,6 +846,14 @@ export function FieldTiles({
   showCells?: string[];
 }) {
   const { cells, entityAt, goal, trail, wave, fore, setFore, go, jump, tap, open, kitOn, route, page, film, offer, offerPhase, offerPath, mileShow, boardShift, boardSeat, webOn, hubAt, hubWalk, hubStart, padCols, inkShow, inkAt, pickInk, recallHome, restHub } = useField();
+  const [mobilePlot, setMobilePlot] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 600px)");
+    const update = () => setMobilePlot(query.matches && zones.includes("plot") && !loneEpic);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, [zones, loneEpic]);
   const track = (col: number) => col + 1;
   const lastTap = useRef<{ t: number; i: number } | null>(null);
   const onViewRef = useRef(onView);
@@ -1155,7 +1163,7 @@ export function FieldTiles({
               className="feat-tile mobile-extra-tile"
               data-film="1"
               data-rise={rise || undefined}
-              data-mobile-rise={className === "land-spec" ? (rise || 0) : undefined}
+              data-first-style={mobilePlot ? "1" : undefined}
               data-extra-row={row}
               aria-hidden="true"
               style={{ "--extra-col": col, "--extra-row": row } as CSSProperties}
@@ -1290,7 +1298,7 @@ export function FieldTiles({
           );
         }
         if (film && (cell.zone === "top" || cell.zone === "join" || (offer && (cell.zone === "story" || cell.zone === "plot" || cell.zone === "ask")))) {
-          const mile = offer ? mileHit(cell.col, cell.row) : null;
+          const mile = offer && !mobilePlot ? mileHit(cell.col, cell.row) : null;
           if (mile) {
             const on = mileShow.includes(`${cell.col},${cell.row}`);
             return (
@@ -1312,7 +1320,7 @@ export function FieldTiles({
               </div>
             );
           }
-          const spec = offer ? PATH_CELL.get(`${cell.col},${cell.row}`) : undefined;
+          const spec = offer && !mobilePlot ? PATH_CELL.get(`${cell.col},${cell.row}`) : undefined;
           if (spec) {
             const hit = pathHit(cell.col, cell.row, offerPath);
             return (
@@ -1377,8 +1385,8 @@ export function FieldTiles({
               data-at={at}
               data-col={cell.col}
               data-film="1"
-              data-rise={tileRise(cell.col, cell.row) || undefined}
-              data-mobile-rise={cell.zone === "plot" ? tileRise(cell.col, cell.row - 9) : undefined}
+              data-rise={tileRise(cell.col, mobilePlot ? cell.row - 9 : cell.row) || undefined}
+              data-first-style={mobilePlot ? "1" : undefined}
               aria-hidden="true"
               onPointerDown={(event) => {
                 aimInk(event, cell.col, cell.row);
