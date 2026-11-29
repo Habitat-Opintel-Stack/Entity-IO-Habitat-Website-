@@ -2,6 +2,7 @@
 
 import { buildField, cellOpen, nearestOpen, neighborIndex, type FieldCell, type FieldZone } from "@/lib/field";
 import { nameOf, pathOnSlots } from "@/lib/board";
+import { mobileBoardPath, type MobileSeat } from "@/lib/mobile-board-path";
 import {
   createContext,
   useCallback,
@@ -214,6 +215,7 @@ type FieldCtx = {
   inkShow: boolean;
   inkAt: Seat | null;
   pickInk: (col: number, row: number) => void;
+  moveMobileHub: (col: number, row: number, seats: MobileSeat[]) => void;
   recallHome: () => void;
   restHub: () => void;
   toggleWeb: () => void;
@@ -275,6 +277,10 @@ export function EntityField({
   const park = hubSeat ?? HUB_DEST;
   const [hubAt, setHubAt] = useState(hubStart ?? (pageLock != null && pageLock >= 2 ? park : { c: 3, r: 1 }));
   const [hubTrail, setHubTrail] = useState<number[]>([]);
+  const mobileTouchAt = useRef(0);
+  const mobileWalking = useRef(false);
+  const mobilePage = useRef(page);
+  const [mobileTrail, setMobileTrail] = useState<MobileSeat[]>([]);
   useEffect(() => {
     if (page !== 0 || pageLock != null || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const home = { c: 3, r: 1 };
@@ -296,6 +302,10 @@ export function EntityField({
     const slowDelay = () => 10000 + Math.random() * 10000;
     const quickDelay = () => 650 + Math.random() * 1050;
     const move = () => {
+      if (mobileWalking.current || Date.now() - mobileTouchAt.current < 8000) {
+        timer = window.setTimeout(move, slowDelay());
+        return;
+      }
       setHubAt(order[index]);
       index++;
       if (index === order.length) { order = shuffle(); index = 0; }
@@ -415,6 +425,16 @@ export function EntityField({
     setInkAt({ c: col, r: row });
     setInkShow(true);
   }, [page]);
+  const moveMobileHub = useCallback((col: number, row: number, seats: MobileSeat[]) => {
+    const path = mobileBoardPath(hubAtRef.current, { c: col, r: row }, seats);
+    if (path.length === 0) return;
+    mobileTouchAt.current = Date.now();
+    mobileWalking.current = true;
+    setHubTrail([]);
+    setInkShow(false);
+    setInkAt(null);
+    setMobileTrail(path);
+  }, []);
   const voyageRef = useRef<number[]>([]);
   const recallRef = useRef(false);
   const leaveRef = useRef(false);
@@ -654,11 +674,25 @@ export function EntityField({
   }, [embla, pageLock]);
 
   useEffect(() => {
+    if (mobilePage.current !== page) {
+      mobilePage.current = page;
+      mobileWalking.current = false;
+      setMobileTrail([]);
+    } else if (mobileWalking.current) {
+      return;
+    }
     if (page < 2) {
       setInkShow(false);
       setInkAt(null);
     }
-    const at = hubAtRef.current;
+    let at = hubAtRef.current;
+    if (!field.cells.some((cell) => cell.col === at.c && cell.row === at.r)) {
+      const nearest = field.cells.reduce((best, cell) =>
+        Math.abs(cell.col - at.c) + Math.abs(cell.row - at.r) < Math.abs(best.col - at.c) + Math.abs(best.row - at.r) ? cell : best,
+      field.cells[0]);
+      at = { c: nearest.col, r: nearest.row };
+      setHubAt(at);
+    }
     if (!inkAt && hubStart && at.c === hubStart.c && at.r === hubStart.r) {
       setHubTrail([]);
       return;
@@ -708,6 +742,20 @@ export function EntityField({
     return () => window.clearTimeout(id);
   }, [hubTrail, field.cells]);
 
+  useEffect(() => {
+    if (mobileTrail.length === 0) return;
+    const timer = window.setTimeout(() => {
+      const [next, ...remaining] = mobileTrail;
+      setHubAt(next);
+      if (remaining.length === 0) {
+        mobileWalking.current = false;
+        mobileTouchAt.current = Date.now();
+      }
+      setMobileTrail(remaining);
+    }, STEP_MS);
+    return () => window.clearTimeout(timer);
+  }, [mobileTrail]);
+
   const value = useMemo(
     () => ({
       cells: field.cells,
@@ -753,13 +801,14 @@ export function EntityField({
       inkShow,
       inkAt,
       pickInk,
+      moveMobileHub,
       recallHome,
       restHub,
       toggleWeb,
       endFilm,
       returnOffer,
     }),
-    [field.cells, entityAt, goal, trail, wave, fore, go, jump, tap, open, kitOn, holdKit, route, watchMs, watchPrev, watchPrevMs, watchRun, page, film, filmAt, offer, offerPhase, offerLine, offerMorph, offerWeb, offerPath, mileShow, boardFlip, boardShift, boardSeat, webOn, hubAt, hubTrail.length, hubStart, padCols, inkShow, inkAt, pickInk, recallHome, restHub, toggleWeb, endFilm, returnOffer],
+    [field.cells, entityAt, goal, trail, wave, fore, go, jump, tap, open, kitOn, holdKit, route, watchMs, watchPrev, watchPrevMs, watchRun, page, film, filmAt, offer, offerPhase, offerLine, offerMorph, offerWeb, offerPath, mileShow, boardFlip, boardShift, boardSeat, webOn, hubAt, hubTrail.length, hubStart, padCols, inkShow, inkAt, pickInk, moveMobileHub, recallHome, restHub, toggleWeb, endFilm, returnOffer],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
@@ -845,7 +894,7 @@ export function FieldTiles({
   onCover?: (on: boolean) => void;
   showCells?: string[];
 }) {
-  const { cells, entityAt, goal, trail, wave, fore, setFore, go, jump, tap, open, kitOn, route, page, film, offer, offerPhase, offerPath, mileShow, boardShift, boardSeat, webOn, hubAt, hubWalk, hubStart, padCols, inkShow, inkAt, pickInk, recallHome, restHub } = useField();
+  const { cells, entityAt, goal, trail, wave, fore, setFore, go, jump, tap, open, kitOn, route, page, film, offer, offerPhase, offerPath, mileShow, boardShift, boardSeat, webOn, hubAt, hubWalk, hubStart, padCols, inkShow, inkAt, pickInk, moveMobileHub, recallHome, restHub } = useField();
   const [mobilePlot, setMobilePlot] = useState(false);
   useEffect(() => {
     const query = window.matchMedia("(max-width: 600px)");
@@ -1075,6 +1124,7 @@ export function FieldTiles({
   }, [charged, homeCharge, hubAt]);
   const aimInk = (event: { button: number; preventDefault: () => void; stopPropagation: () => void }, col: number, row: number) => {
     if (!boardOn || page < 2 || event.button !== 0) return false;
+    if (mobilePlot || (!carouselSeat && !loneEpic && (zones.includes("plot") || zones.includes("ask")) && window.matchMedia("(min-width: 601px)").matches)) return false;
     if (carouselSeat && (rangeRead !== "habitat" || !hubReady)) return false;
     event.preventDefault();
     event.stopPropagation();
@@ -1135,6 +1185,38 @@ export function FieldTiles({
       data-range={carouselSeat ? "1" : undefined}
       data-dock={carouselSeat && boardOut ? "1" : undefined}
       data-recall={recalling ? "1" : undefined}
+      onClick={(event) => {
+        const root = event.currentTarget;
+        const mobile = window.matchMedia("(max-width: 600px)").matches;
+        const openingBoard = page === 0 && (className === "feat-grid" || className.includes("feat-join"));
+        const storyBoard = page === 1 && zones.includes("story");
+        const plotBoard = page === 2 && zones.includes("plot");
+        const enquiryBoard = page === 3 && zones.includes("ask");
+        if (root.closest(".range-page") || !(openingBoard || plotBoard || (!mobile && (storyBoard || enquiryBoard))) || (mobile && plotBoard && !mobilePlot)) return;
+        const tiles = Array.from(root.querySelectorAll<HTMLElement>(".feat-tile[data-at], .mobile-extra-tile[data-mobile-seat]"));
+        const direct = (event.target as Element).closest<HTMLElement>(".feat-tile[data-at], .mobile-extra-tile[data-mobile-seat]");
+        const tile = direct && root.contains(direct) ? direct : tiles.find((candidate) => {
+          const rect = candidate.getBoundingClientRect();
+          return getComputedStyle(candidate).visibility !== "hidden" && rect.width > 0 && rect.height > 0 && event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
+        });
+        const seat = (tile?.dataset.mobileSeat ?? tile?.dataset.at)?.split(",").map(Number);
+        if (!seat || seat.length !== 2 || seat.some((value) => !Number.isFinite(value))) return;
+        const site = root.closest(".land-site");
+        const boardSelector = page === 0 ? ".feat-grid, .feat-join-open"
+          : page === 1 ? ".land-story:not(.land-plot-stage):not(.land-seat-stage) .land-spec"
+          : page === 2 ? ".land-plot-hold .land-spec"
+          : ".land-ask-field";
+        const visibleSeats = Array.from(site?.querySelectorAll<HTMLElement>(`${boardSelector.split(", ").map((selector) => `${selector} .feat-tile[data-at], ${selector} .mobile-extra-tile[data-mobile-seat]`).join(", ")}`) ?? [])
+          .filter((candidate) => {
+            const rect = candidate.getBoundingClientRect();
+            return getComputedStyle(candidate).visibility !== "hidden" && rect.width > 0 && rect.height > 0;
+          })
+          .map((candidate) => (candidate.dataset.mobileSeat ?? candidate.dataset.at)?.split(",").map(Number))
+          .filter((coords): coords is number[] => !!coords && coords.length === 2 && coords.every(Number.isFinite))
+          .map(([c, r]) => ({ c, r }));
+        event.stopPropagation();
+        moveMobileHub(seat[0], seat[1], visibleSeats);
+      }}
       onMouseDown={(event) => event.stopPropagation()}
       onTouchStart={(event) => { if (!window.matchMedia("(max-width: 600px)").matches) event.stopPropagation(); }}
       onPointerDown={(event) => event.stopPropagation()}
@@ -1152,11 +1234,14 @@ export function FieldTiles({
         go(next);
       }}
     >
-      {(className === "feat-grid" || (className === "land-spec" && zones.includes("plot") && !loneEpic)) &&
-        Array.from({ length: className === "feat-grid" ? 5 : 10 }, (_, index) => {
-          const col = (index % 5) + 1;
-          const row = className === "feat-grid" ? -1 : index < 5 ? -1 : 4;
-          const rise = tileRise(col, row + 15);
+      {(className === "feat-grid" || className.includes("feat-join") || (className === "land-spec" && zones.includes("plot") && !loneEpic)) &&
+        Array.from({ length: className === "feat-grid" ? 5 : className.includes("feat-join") ? 4 : 10 }, (_, index) => {
+          const isJoin = className.includes("feat-join");
+          const col = isJoin ? (index % 2) + 1 : (index % 5) + 1;
+          const row = isJoin ? Math.floor(index / 2) : className === "feat-grid" ? -1 : index < 5 ? -1 : 4;
+          const seatRow = isJoin ? row + 3 : className === "feat-grid" ? -1 : 9 + row;
+          const rise = tileRise(col, isJoin ? seatRow : row + 15);
+          const selected = (className === "feat-grid" || isJoin ? page === 0 : page === 2 && mobilePlot) && hubAt.c === col && hubAt.r === seatRow;
           return (
             <span
               key={`mobile-${col}-${row}`}
@@ -1165,9 +1250,11 @@ export function FieldTiles({
               data-rise={rise || undefined}
               data-first-style={mobilePlot ? "1" : undefined}
               data-extra-row={row}
+              data-mobile-seat={`${col},${seatRow}`}
+              data-epic={selected ? "1" : undefined}
               aria-hidden="true"
               style={{ "--extra-col": col, "--extra-row": row } as CSSProperties}
-            />
+            >{selected ? <EpicMark /> : null}</span>
           );
         })}
       {zone.map(({ cell, index }) => {
