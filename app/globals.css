@@ -5505,7 +5505,7 @@ html:not([data-theme="light"]) .land-ask-send:hover:not(:disabled) {
 
 /* Keep the phone layout and its header aligned to the visible viewport. */
 @media (max-width: 600px) {
-  html:has(.land-site), body:has(.land-site) { width: 100%; overflow-x: clip; }
+  html:has(.land-site), body:has(.land-site) { width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .land-site:not(.range-page) { width: 100%; max-width: 100%; margin-inline: auto; }
   .land-site:not(.range-page) .land-head { top: env(safe-area-inset-top, 0px); }
   .land-site:not(.range-page) .land-head .head-bar { pointer-events: none; }
@@ -5519,6 +5519,27 @@ html:not([data-theme="light"]) .land-ask-send:hover:not(:disabled) {
   .land-site:not(.range-page) .land-seat-stage .land-story-copy { padding-inline: 0; }
   .land-site:not(.range-page) .land-story:not(.land-plot-stage):not(.land-seat-stage) .land-core-kicker,
   .land-site:not(.range-page) .land-story-title { margin-left: 0; max-width: 100%; }
+  .land-site:not(.range-page) .land-story-body,
+  .land-site:not(.range-page) .land-story-copy,
+  .land-site:not(.range-page) .land-mid,
+  .land-site:not(.range-page) .land-ask-form,
+  .land-site:not(.range-page) .land-ask-row {
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+  .land-site:not(.range-page) .land-plot-stage .land-hero-flip,
+  .land-site:not(.range-page) .land-plot-stage .land-hero-flip-inner {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .land-site:not(.range-page) .land-plot-stage .land-hero-flip-sizer,
+  .land-site:not(.range-page) .land-plot-stage .land-hero-flip-face {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
 }
 
 @media (max-width: 1000px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
