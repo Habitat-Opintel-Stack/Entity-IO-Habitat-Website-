@@ -154,6 +154,10 @@ body:has(.land-site) {
   overflow: hidden;
 }
 
+@media (max-width: 600px) {
+  html:has(.land-site), body:has(.land-site) { overscroll-behavior-y: none; }
+}
+
 .split {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

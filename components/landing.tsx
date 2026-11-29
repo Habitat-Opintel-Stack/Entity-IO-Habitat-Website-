@@ -400,15 +400,22 @@ export function Landing() {
   useEffect(() => {
     const root = rootRef.current;
     if (!root || !embla) return;
-    let start: { x: number; y: number; page: number; atTop: boolean; atBottom: boolean } | null = null;
+    let start: { x: number; y: number; page: number; atTop: boolean; atBottom: boolean; scroll: HTMLElement | null } | null = null;
     const onTouchStart = (event: TouchEvent) => {
       if (!window.matchMedia("(max-width: 600px), (max-width: 1000px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse)").matches || event.touches.length !== 1) return;
       const target = event.target as Element | null;
-      if (target?.closest("input, textarea, select, button, a, dialog, .land-head")) return;
       const page = Number(root.dataset.page ?? 0);
-      const scroll = target?.closest<HTMLElement>(".land-seat-stage .land-story-col, .land-story:not(.land-plot-stage):not(.land-seat-stage)") ?? null;
+      if (target?.closest("textarea, select, dialog, .land-head")) return;
+      if (page !== LAST && target?.closest("input, button, a")) return;
+      const scroll = target?.closest<HTMLElement>(".land-seat-stage .land-story-col, .land-story:not(.land-plot-stage):not(.land-seat-stage)") ?? (page === LAST ? root.querySelector<HTMLElement>(".land-seat-stage .land-story-col") : null);
       if (!scroll && page !== LAST) return;
-      start = { x: event.touches[0].clientX, y: event.touches[0].clientY, page, atTop: !scroll || scroll.scrollTop <= 1, atBottom: !scroll || scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 1 };
+      start = { x: event.touches[0].clientX, y: event.touches[0].clientY, page, atTop: !scroll || scroll.scrollTop <= 1, atBottom: !scroll || scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 1, scroll };
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      if (!start || start.page !== LAST || !start.atTop || event.touches.length !== 1) return;
+      const dx = event.touches[0].clientX - start.x;
+      const dy = event.touches[0].clientY - start.y;
+      if (dy > 8 && Math.abs(dy) > Math.abs(dx) * 1.25 && (!start.scroll || start.scroll.scrollTop <= 1) && event.cancelable) event.preventDefault();
     };
     const onTouchEnd = (event: TouchEvent) => {
       if (!start || !event.changedTouches.length) return;
@@ -422,9 +429,10 @@ export function Landing() {
     };
     const cancel = () => { start = null; };
     root.addEventListener("touchstart", onTouchStart, { passive: true });
+    root.addEventListener("touchmove", onTouchMove, { passive: false });
     root.addEventListener("touchend", onTouchEnd, { passive: true });
     root.addEventListener("touchcancel", cancel);
-    return () => { root.removeEventListener("touchstart", onTouchStart); root.removeEventListener("touchend", onTouchEnd); root.removeEventListener("touchcancel", cancel); };
+    return () => { root.removeEventListener("touchstart", onTouchStart); root.removeEventListener("touchmove", onTouchMove); root.removeEventListener("touchend", onTouchEnd); root.removeEventListener("touchcancel", cancel); };
   }, [embla]);
 
   return (
