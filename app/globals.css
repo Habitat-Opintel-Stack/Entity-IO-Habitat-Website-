@@ -5560,18 +5560,20 @@ html:not([data-theme="light"]) .land-ask-send:hover:not(:disabled) {
   .land-site:not(.range-page) :is(.feat-grid, .feat-join, .land-spec) .feat-tile:is([data-col="0"], [data-col="6"]) { visibility: hidden; pointer-events: none; }
 }
 
-/* Additional mobile-only board rows; the hero text keeps its clear row. */
-.mobile-board-rows { display: none; }
+/* Continue the existing tile field on mobile without covering the headings. */
+.mobile-extra-tile { display: none; }
 @media (max-width: 600px) {
-  .land-site:not(.range-page) .mobile-board-rows {
+  .land-site:not(.range-page) .mobile-extra-tile {
+    display: flex;
     position: absolute;
-    left: calc(var(--feat-tile) + var(--feat-g));
-    display: grid;
-    grid-template-columns: repeat(5, var(--feat-tile));
-    gap: var(--feat-g);
+    left: calc(var(--extra-col) * var(--feat-pitch));
+    top: calc(var(--extra-row) * var(--feat-pitch));
     pointer-events: none;
   }
-  .land-site:not(.range-page) .mobile-board-rows-top { top: calc(-2 * (var(--feat-tile) + var(--feat-g))); }
-  .land-site:not(.range-page) .mobile-board-rows-bottom { top: calc(4 * (var(--feat-tile) + var(--feat-g))); }
-  .land-site:not(.range-page) .feat-join-open .feat-tile[data-at$=",4"] { visibility: hidden; pointer-events: none; }
+  .land-site:not(.range-page) .land-plot-hold .mobile-extra-tile[data-extra-row="5"] {
+    top: calc(90 * var(--view) / 100 - var(--board-y0));
+  }
+}
+@media (max-width: 600px) and (max-height: 700px) {
+  .land-site:not(.range-page) .land-plot-hold .mobile-extra-tile[data-extra-row="-2"] { display: none; }
 }

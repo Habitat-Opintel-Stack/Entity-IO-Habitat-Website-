@@ -1144,6 +1144,23 @@ export function FieldTiles({
         go(next);
       }}
     >
+      {(className === "feat-grid" || (className === "land-spec" && zones.includes("plot") && !loneEpic)) &&
+        Array.from({ length: className === "feat-grid" ? 5 : 15 }, (_, index) => {
+          const col = (index % 5) + 1;
+          const row = className === "feat-grid" ? -1 : index < 10 ? -2 + Math.floor(index / 5) : 5;
+          const rise = tileRise(col, row + 15);
+          return (
+            <span
+              key={`mobile-${col}-${row}`}
+              className="feat-tile mobile-extra-tile"
+              data-film="1"
+              data-rise={rise || undefined}
+              data-extra-row={row}
+              aria-hidden="true"
+              style={{ "--extra-col": col, "--extra-row": row } as CSSProperties}
+            />
+          );
+        })}
       {zone.map(({ cell, index }) => {
         const at = `${cell.col},${cell.row}`;
         const slot = boardSeat[at] ?? { c: cell.col, r: cell.row };
