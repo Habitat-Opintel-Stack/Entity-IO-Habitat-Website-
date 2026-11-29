@@ -426,7 +426,9 @@ export function EntityField({
     setInkShow(true);
   }, [page]);
   const moveMobileHub = useCallback((col: number, row: number, seats: MobileSeat[]) => {
-    const path = mobileBoardPath(hubAtRef.current, { c: col, r: row }, seats);
+    const desktop = window.matchMedia("(min-width: 601px)").matches;
+    const routeSeats = desktop ? field.cells.map((cell) => ({ c: cell.col, r: cell.row })) : seats;
+    const path = mobileBoardPath(hubAtRef.current, { c: col, r: row }, routeSeats);
     if (path.length === 0) return;
     mobileTouchAt.current = Date.now();
     mobileWalking.current = true;
@@ -434,7 +436,7 @@ export function EntityField({
     setInkShow(false);
     setInkAt(null);
     setMobileTrail(path);
-  }, []);
+  }, [field.cells]);
   const voyageRef = useRef<number[]>([]);
   const recallRef = useRef(false);
   const leaveRef = useRef(false);
