@@ -5585,6 +5585,6 @@ html:not([data-theme="light"]) .land-ask-send:hover:not(:disabled) {
 @media (max-width: 600px) {
   .land-site:not(.range-page) .land-opening-line,
   .land-site:not(.range-page) .land-plot-stage .land-hero-hold {
-    bottom: calc(13% - 10mm);
+    bottom: calc(13% - 15mm);
   }
 }
