@@ -106,7 +106,7 @@ function StoryPage({
     <section className="split-stage land land-story service-story">
       <div className="land-story-col">
         <p className="land-story-head land-story-title" ref={headRef}>
-          <svg className="land-opening-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4" /><path d="m8 8 3 3-3 3M13 16h4" /></svg><span className="land-hero-live">{serviceStory.hero}</span>
+          <svg className="land-opening-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4" /><path d="m8 8 3 3-3 3M13 16h4" /></svg><span className="land-hero-live">Is your business<br className="mobile-heading-break" /> built to perform?</span>
         </p>
         <div className="land-story-body">
           <div className="land-story-copy">
