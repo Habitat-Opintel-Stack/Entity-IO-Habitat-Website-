@@ -1712,6 +1712,15 @@ html[data-theme="light"] .feat-tile-pad {
   opacity: 0.48;
 }
 
+html[data-theme="dark"] .feat-tile-pad {
+  opacity: 1;
+  box-shadow:
+    var(--tile-drop),
+    var(--tile-lift),
+    inset 0 0 var(--tile-glow-size) var(--tile-glow-inset) var(--tile-glow),
+    var(--tile-skin);
+}
+
 .range-page .land-spec[data-habitat="1"] .feat-tile-pad {
   animation: range-pad-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
