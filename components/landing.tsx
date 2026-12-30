@@ -4,13 +4,13 @@ import Link from "next/link";
 import { HabitatFilm } from "@/components/habitat-film";
 import { range, story, plotHero, plotFlip } from "@/content/copy";
 import { PlaceToggle } from "@/components/place";
+import { ThemeToggle } from "@/components/theme";
 import { FeatureGrid } from "@/components/feature-grid";
 import { EntitySpec } from "@/components/entity-spec";
 import { EntityField, FieldTiles, useField } from "@/components/entity-field";
 import { WaitlistForm } from "@/components/waitlist-form";
 import { useEffect, useMemo, useRef, useState, type Ref } from "react";
 import useEmblaCarousel from "embla-carousel-react";
-import { TeamDialog } from "@/components/team-dialog";
 import { WheelGesturesPlugin } from "embla-carousel-wheel-gestures";
 
 const LAST = 3;
@@ -121,6 +121,7 @@ function StoryPage({
         </div>
       </div>
       <EntitySpec panelId={specId} />
+      <div className="land-spec-hold continuity-plot continuity-on-story" aria-hidden="true"><FieldTiles zones={["plot"]} className="land-spec" /></div>
     </section>
   );
 }
@@ -131,9 +132,11 @@ function PlotPage({ headRef }: { headRef?: Ref<HTMLParagraphElement> }) {
       <div className="land-story-col">
         <p className="land-story-head" ref={headRef} aria-hidden="true" />
       </div>
+      <div className="land-spec-hold continuity-story continuity-on-plot" aria-hidden="true"><FieldTiles zones={["story"]} className="land-spec" /></div>
       <div className="land-spec-hold land-plot-hold">
         <FieldTiles zones={["plot"]} className="land-spec" />
       </div>
+      <div className="land-spec-hold continuity-ask continuity-on-plot" aria-hidden="true"><FieldTiles zones={["ask"]} className="land-spec" /></div>
       <HeroLine title={plotHero} lines={plotFlip} />
     </section>
   );
@@ -141,10 +144,8 @@ function PlotPage({ headRef }: { headRef?: Ref<HTMLParagraphElement> }) {
 
 function LandingHead({
   onHome,
-  onJoin,
 }: {
   onHome: () => void;
-  onJoin: () => void;
 }) {
   const { offer, kitOn, holdKit, returnOffer } = useField();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -167,8 +168,7 @@ function LandingHead({
           <Link
             href="/"
             className="head-brand"
-            onClick={(event) => {
-              event.preventDefault();
+            onClick={() => {
               if (!offer) returnOffer();
               onHome();
             }}
@@ -178,24 +178,17 @@ function LandingHead({
         </div>
         <button type="button" className="mobile-menu-toggle" aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={menuOpen} aria-controls="landing-navigation" onClick={() => setMenuOpen((open) => !open)}><span /><span /></button>
         <nav id="landing-navigation" className="head-rail" data-mobile-open={menuOpen ? "1" : "0"} aria-label="Main navigation">
-          <TeamDialog />
+          <Link href="/about" className="head-link" onClick={() => setMenuOpen(false)}>About Us</Link>
           <span className="head-sep" aria-hidden="true" />
-          <Link
-            href="/?enroll=1"
-            className="head-link"
-            onClick={(event) => {
-              event.preventDefault();
-              setMenuOpen(false);
-              onJoin();
-            }}
-          >
-            Pilot Product
-          </Link>
+          <Link href="/service" className="head-link" onClick={() => setMenuOpen(false)}>Service</Link>
+          <span className="head-sep" aria-hidden="true" />
+          <Link href="/product" aria-current="page" className="head-link" onClick={() => setMenuOpen(false)}>Product</Link>
           <span className="head-sep" aria-hidden="true" />
           <HabitatFilm className="head-link">
             {range.explore}
           </HabitatFilm>
           <span className="head-sep" aria-hidden="true" />
+          <ThemeToggle />
           <PlaceToggle />
         </nav>
       </div>
@@ -440,7 +433,7 @@ export function Landing() {
     <div className="split land-site" ref={rootRef} data-page="0">
       <div className="portrait-notice" role="status">Please turn your phone upright to view the site.</div>
       <span className="land-spine" aria-hidden="true" />
-      <LandingHead onHome={() => goRef.current(0)} onJoin={() => goRef.current(LAST)} />
+      <LandingHead onHome={() => goRef.current(0)} />
       <svg className="land-opening-symbol land-travel-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4" /><path d="m8 8 3 3-3 3M13 16h4" /></svg>
       <h1 className="land-hero" ref={pinRef}>
         <span className="land-hero-live">{story.hero}</span>
@@ -467,6 +460,7 @@ export function Landing() {
                 </div>
               </div>
             </div>
+            <div className="land-spec-hold continuity-plot continuity-on-ask" aria-hidden="true"><FieldTiles zones={["plot"]} className="land-spec" /></div>
             <div className="land-spec-hold land-ask-hold">
               <FieldTiles zones={["ask"]} className="land-spec land-ask-field" />
             </div>

@@ -234,6 +234,7 @@ export function useField() {
 export function EntityField({
   embla,
   page: pageLock,
+  pageOffset = 0,
   extraCells,
   hubSeat,
   hubStart,
@@ -241,6 +242,7 @@ export function EntityField({
 }: {
   embla?: EmblaCarouselType;
   page?: number;
+  pageOffset?: number;
   extraCells?: FieldCell[];
   hubSeat?: Seat;
   hubStart?: Seat;
@@ -656,7 +658,7 @@ export function EntityField({
     }
     if (!embla) return;
     const onSelect = () => {
-      const atPage = embla.selectedScrollSnap();
+      const atPage = embla.selectedScrollSnap() + pageOffset;
       setPage(atPage);
       if (waveRef.current) return;
       const { go: walk, field: next } = logic.current;
@@ -673,7 +675,7 @@ export function EntityField({
     return () => {
       embla.off("select", onSelect);
     };
-  }, [embla, pageLock]);
+  }, [embla, pageLock, pageOffset]);
 
   useEffect(() => {
     if (mobilePage.current !== page) {

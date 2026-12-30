@@ -4,10 +4,11 @@ import Link from "next/link";
 import { HabitatFilm } from "@/components/habitat-film";
 import { usePathname } from "next/navigation";
 import { PlaceToggle } from "@/components/place";
+import { ThemeToggle } from "@/components/theme";
 
 export function SiteHeader() {
   const pathname = usePathname();
-  if (!pathname || pathname === "/" || pathname === "/product") return null;
+  if (!pathname || pathname === "/" || pathname === "/product" || pathname === "/service" || pathname === "/about") return null;
 
   return (
     <header className="fixed top-0 z-30 site-head">
@@ -24,6 +25,7 @@ export function SiteHeader() {
             Pilot Product
           </Link>
           <span className="head-sep" aria-hidden="true" />
+          <ThemeToggle />
           <PlaceToggle />
         </nav>
       </div>

@@ -83,7 +83,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#111111" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `document.documentElement.setAttribute("data-theme","light");try{localStorage.setItem("kit-theme","light");}catch(e){}`,
+            __html: `try{document.documentElement.setAttribute("data-theme",localStorage.getItem("kit-theme")==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}`,
           }}
         />
       </head>
