@@ -396,8 +396,10 @@ export function AboutLanding() {
     const root = rootRef.current;
     if (!root || !embla) return;
     let start: { x: number; y: number; page: number; atTop: boolean; atBottom: boolean; scroll: HTMLElement | null } | null = null;
+    let boundaryTimer: ReturnType<typeof setTimeout> | undefined;
     const onTouchStart = (event: TouchEvent) => {
       if (!window.matchMedia("(max-width: 600px), (max-width: 1000px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse)").matches || event.touches.length !== 1) return;
+      clearTimeout(boundaryTimer);
       const target = event.target as Element | null;
       const page = Number(root.dataset.page ?? 0);
       if (target?.closest("textarea, select, dialog, .land-head")) return;
@@ -417,7 +419,21 @@ export function AboutLanding() {
       const dx = event.changedTouches[0].clientX - start.x;
       const dy = event.changedTouches[0].clientY - start.y;
       if (root.dataset.page === String(start.page) && Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx) * 1.25) {
-        if (dy > 0 && start.atTop) goRef.current(start.page - 1);
+        if (start.page === 1 && start.scroll) {
+          // A swipe can reach the edge after it begins, including during momentum.
+          // Continue to the next page on that same gesture instead of requiring another swipe.
+          const gesture = start;
+          const deadline = performance.now() + 900;
+          const advanceAtBoundary = () => {
+            if (root.dataset.page !== String(gesture.page) || !gesture.scroll) return;
+            const atEdge = dy > 0
+              ? gesture.scroll.scrollTop <= 1
+              : gesture.scroll.scrollTop + gesture.scroll.clientHeight >= gesture.scroll.scrollHeight - 1;
+            if (atEdge) goRef.current(gesture.page + (dy > 0 ? -1 : 1));
+            else if (performance.now() < deadline) boundaryTimer = setTimeout(advanceAtBoundary, 50);
+          };
+          advanceAtBoundary();
+        } else if (dy > 0 && start.atTop) goRef.current(start.page - 1);
         else if (dy < 0 && start.atBottom) goRef.current(start.page === LAST ? LAST - 1 : start.page + 1);
       }
       start = null;
@@ -427,7 +443,7 @@ export function AboutLanding() {
     root.addEventListener("touchmove", onTouchMove, { passive: false });
     root.addEventListener("touchend", onTouchEnd, { passive: true });
     root.addEventListener("touchcancel", cancel);
-    return () => { root.removeEventListener("touchstart", onTouchStart); root.removeEventListener("touchmove", onTouchMove); root.removeEventListener("touchend", onTouchEnd); root.removeEventListener("touchcancel", cancel); };
+    return () => { clearTimeout(boundaryTimer); root.removeEventListener("touchstart", onTouchStart); root.removeEventListener("touchmove", onTouchMove); root.removeEventListener("touchend", onTouchEnd); root.removeEventListener("touchcancel", cancel); };
   }, [embla]);
 
   return (
