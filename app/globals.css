@@ -5765,3 +5765,16 @@ html[data-theme="dark"] .mobile-extra-tile:not([data-epic]) {
   .land-site:not(.range-page) :is(.home-story, .service-story) .land-story-title .land-hero-live { margin-left: 0; }
   .mobile-heading-break { display: block; }
 }
+
+/* Keep mobile to one tile layer per section and one scroll area for its copy. */
+@media (max-width: 600px), (max-width: 1000px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
+  .land-site:not(.range-page) .land-spec-hold[class*="continuity-"] { display: none; }
+  .service-consultation .land-story-col { max-height: none; overflow: visible; overscroll-behavior: auto; }
+}
+
+/* Match the second Service button to the existing dark-mode button. */
+html[data-theme="dark"] .service-story .land-ask-send:not(:hover) {
+  background: linear-gradient(155deg, color-mix(in srgb, #fff 10%, transparent), transparent 48%), #f4f1ea;
+  color: #161616;
+  -webkit-text-fill-color: #161616;
+}
