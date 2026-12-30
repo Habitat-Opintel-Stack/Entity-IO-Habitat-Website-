@@ -402,7 +402,7 @@ export function HomeLanding() {
       const target = event.target as Element | null;
       const page = Number(root.dataset.page ?? 0);
       if (target?.closest("textarea, select, dialog, .land-head")) return;
-      if (page !== LAST && target?.closest("input, button, a")) return;
+      if (target?.closest("input")) return;
       const scroll = target?.closest<HTMLElement>(".land-seat-stage .land-story-col, .land-story:not(.land-plot-stage):not(.land-seat-stage)") ?? (page === LAST ? root.querySelector<HTMLElement>(".land-seat-stage .land-story-col") : null);
       if (!scroll && page !== LAST) return;
       start = { x: event.touches[0].clientX, y: event.touches[0].clientY, page, atTop: !scroll || scroll.scrollTop <= 1, atBottom: !scroll || scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 1, scroll };

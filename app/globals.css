@@ -5789,3 +5789,15 @@ html[data-theme="dark"] .service-story .land-ask-send:not(:hover) {
     -webkit-text-fill-color: #161616;
   }
 }
+
+/* Restore native mobile scrolling on the second page and align its buttons with the copy. */
+@media (max-width: 600px), (max-width: 1000px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
+  .land-site:not(.range-page) .split-stage.land.land-story:not(.land-plot-stage):not(.land-seat-stage):not(.service-consultation) {
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+  .land-site:not(.range-page) :is(.service-story, .service-consultation) .land-ask-send {
+    margin-left: 5mm;
+    max-width: calc(100% - 10mm);
+  }
+}
