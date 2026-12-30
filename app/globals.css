@@ -5769,7 +5769,8 @@ html[data-theme="dark"] .mobile-extra-tile:not([data-epic]) {
 /* Keep mobile to one tile layer per section and one scroll area for its copy. */
 @media (max-width: 600px), (max-width: 1000px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
   .land-site:not(.range-page) .land-spec-hold[class*="continuity-"] { display: none; }
-  .service-consultation .land-story-col { max-height: none; overflow: visible; overscroll-behavior: auto; }
+  .land-site:not(.range-page) .split-stage.land.service-consultation { overflow: hidden; }
+  .service-consultation .land-story-col { height: 100%; max-height: none; overflow-y: auto; overscroll-behavior: contain; }
 }
 
 /* Match the second Service button to the existing dark-mode button. */
@@ -5777,4 +5778,14 @@ html[data-theme="dark"] .service-story .land-ask-send:not(:hover) {
   background: linear-gradient(155deg, color-mix(in srgb, #fff 10%, transparent), transparent 48%), #f4f1ea;
   color: #161616;
   -webkit-text-fill-color: #161616;
+}
+
+/* Keep mobile calls to action white in dark mode, including after a tap. */
+@media (max-width: 600px), (max-width: 1000px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
+  html[data-theme="dark"] .land-site:not(.range-page) .land-story :is(.land-ask-send, .land-core-kicker),
+  html[data-theme="dark"] .land-site:not(.range-page) .land-story :is(.land-ask-send, .land-core-kicker):hover {
+    background: linear-gradient(155deg, color-mix(in srgb, #fff 10%, transparent), transparent 48%), #f4f1ea;
+    color: #161616;
+    -webkit-text-fill-color: #161616;
+  }
 }

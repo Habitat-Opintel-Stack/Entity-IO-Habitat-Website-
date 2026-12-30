@@ -418,7 +418,7 @@ export function AboutLanding() {
       const dy = event.changedTouches[0].clientY - start.y;
       if (root.dataset.page === String(start.page) && Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx) * 1.25) {
         if (dy > 0 && start.atTop) goRef.current(start.page - 1);
-        else if (dy < 0 && start.atBottom && start.page < LAST) goRef.current(start.page + 1);
+        else if (dy < 0 && start.atBottom) goRef.current(start.page === LAST ? LAST - 1 : start.page + 1);
       }
       start = null;
     };

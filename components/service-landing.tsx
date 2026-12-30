@@ -219,7 +219,7 @@ export function ServiceLanding() {
         // Embla ignores input elements for dragging, so the form remains stationary.
         if (event.target instanceof HTMLInputElement && event.target.closest('.land-ask-seats')) return true;
         if (isField(event.target)) return false;
-        if (event.type === "touchstart" && window.matchMedia("(max-width: 600px), (max-width: 1000px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse)").matches && (event.target as Element | null)?.closest(".land-seat-stage .land-story-col, .land-story:not(.land-plot-stage):not(.land-seat-stage)")) return false;
+        if (event.type === "touchstart" && window.matchMedia("(max-width: 600px), (max-width: 1000px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse)").matches && (event.target as Element | null)?.closest(".service-consultation .land-story-col, .land-seat-stage .land-story-col, .land-story:not(.land-plot-stage):not(.land-seat-stage)")) return false;
         if (event.type === "touchstart" && window.matchMedia("(max-width: 600px), (max-width: 1000px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse)").matches && !(event.target as Element | null)?.closest(".land-ask-form, button, a")) return true;
         const path = typeof event.composedPath === "function" ? event.composedPath() : [];
         if (path.some((node) => node instanceof Element && node.closest(".feat-reel, .feat-grid, .feat-board, .land-spec, .feat-join, .land-ask-form, [data-epic]"))) {
@@ -403,7 +403,7 @@ export function ServiceLanding() {
       const page = Number(root.dataset.page ?? 0);
       if (target?.closest("textarea, select, dialog, .land-head")) return;
       if (page !== LAST && target?.closest("input, button, a")) return;
-      const scroll = target?.closest<HTMLElement>(".land-seat-stage .land-story-col, .land-story:not(.land-plot-stage):not(.land-seat-stage)") ?? (page === LAST ? root.querySelector<HTMLElement>(".land-seat-stage .land-story-col") : null);
+      const scroll = target?.closest<HTMLElement>(".service-consultation .land-story-col, .land-seat-stage .land-story-col, .land-story:not(.land-plot-stage):not(.land-seat-stage)") ?? (page === LAST ? root.querySelector<HTMLElement>(".service-consultation .land-story-col") : null);
       if (!scroll && page !== LAST) return;
       start = { x: event.touches[0].clientX, y: event.touches[0].clientY, page, atTop: !scroll || scroll.scrollTop <= 1, atBottom: !scroll || scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 1, scroll };
     };
@@ -419,7 +419,7 @@ export function ServiceLanding() {
       const dy = event.changedTouches[0].clientY - start.y;
       if (root.dataset.page === String(start.page) && Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx) * 1.25) {
         if (dy > 0 && start.atTop) goRef.current(start.page - 1);
-        else if (dy < 0 && start.atBottom && start.page < LAST) goRef.current(start.page + 1);
+        else if (dy < 0 && start.atBottom) goRef.current(start.page === LAST ? LAST - 1 : start.page + 1);
       }
       start = null;
     };
@@ -450,7 +450,7 @@ export function ServiceLanding() {
           <StoryPage headRef={slotRef} />
           <PlotPage headRef={slotCopyRef} />
           <section className="split-stage land land-story service-consultation">
-            <div className="land-story-col" onWheelCapture={event => { const node = event.currentTarget; if ((event.deltaY > 0 && node.scrollTop + node.clientHeight < node.scrollHeight - 1) || (event.deltaY < 0 && node.scrollTop > 0)) event.stopPropagation(); }}>
+            <div className="land-story-col">
               <p className="land-story-head land-story-title" ref={joinSlotRef}>
                 <span className="land-hero-live">{consultationTitle}</span>
               </p>
